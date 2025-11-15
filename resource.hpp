@@ -1,0 +1,31 @@
+#ifndef RESOURCE_HPP
+#define RESOURCE_HPP
+
+#define IDM_LEVEL_OPEN  2002
+#define IDM_LEVEL_CLEAR  2003
+
+#define IDM_ZOOM_100  2004
+#define IDM_ZOOM_200  2005
+#define IDM_ZOOM_300  2006
+
+#define IDM_PLAY 1003
+#define IDM_PAUSE 1004
+#define IDM_STOP  1005
+#define IDM_SPEED_STEP 1006
+#define IDM_SPEED_NORMAL 1007
+#define IDM_SPEED_FAST    1008
+
+
+#define IDM_HELP_ABOUT 3005
+#define IDM_HELP_BUGS  3006
+
+#define IDC_EDIT 5000
+#define IDC_PLAYGROUND 5001
+
+#define IDC_STATIC -1
+#define IDC_ABOUT_EDIT 4000
+#define IDC_BUG_EDIT 4001
+
+#define IDI_HERBERT 8000
+
+#endif // RESOURCE_HPP

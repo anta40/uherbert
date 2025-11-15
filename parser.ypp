@@ -1,0 +1,105 @@
+%{
+
+#include <cstdio>
+#include <cctype>
+#include "data.hpp"
+
+extern int yylex();
+extern int yyerror(char const*);
+
+
+#include "parser.hpp"
+
+%}
+
+%token NUMBER
+%token ARG
+%token FUNC_NAME
+
+%%
+
+/* A program is a serie of function definitions */
+program:
+    error linefeed program
+    | error linefeed
+    | linefeed program
+    | stats linefeeds {function f; f.name='*'; f.stats=*(stats*)$1; f.loc.start=(*(stats*)$1).front().loc.start; f.loc.end=(*(stats*)$1).back().loc.end; parser::program->push_front(f); delete (stats*)$1; }
+    | func_def linefeed program
+        { parser::program->push_front(*(function*)$1); delete (function*)$1; }
+    | func_def error program
+        { parser::program->push_front(*(function*)$1); delete (function*)$1; }
+
+    | error
+    ;
+
+linefeeds: linefeeds linefeed  | /*empty*/ ;
+
+/* A function def can have arguments (f(A,B):...) or not (f:...) */
+func_def: FUNC_NAME '(' arg_list ')' ':' stats
+		{ function* f=new function; f->name=(int)$1; f->argument=*(std::list<char>*)$3; f->stats=*(stats*)$6;
+			delete (std::list<char>*)$3; delete (stats*)$6; f->loc=@$; $$=f; } |
+	FUNC_NAME ':' stats { function* f=new function; f->name=(int)$1; f->stats=*(stats*)$3;
+		delete (stats*)$3; f->loc=@$; $$=f; }
+	;
+
+arg_list: ARG ',' arg_list { ((std::list<char>*)($3))->push_front((int)$1); $$=$3; }|
+	ARG { std::list<char>* ls=new std::list<char>; ls->push_front((int)$1); $$=ls; }
+	;
+
+
+/* stats: Statements appearing in the body of a function
+ * stem:  A single statement
+ */
+stats:  stem stats { ((stats*)$2)->push_front(*(stem*)$1); delete (stem*)$1; $$=$2; }
+	| stem { stats* st=new stats; st->push_back(*(stem*)$1); $$=st; }
+	;
+
+
+/* A statement is either 's','r','l' a function call or an argument whose
+ * value is supposed to be other statements.
+ */
+stem:   's' { stem* s=new stem; s->type=stem::s; s->loc=@$; $$=s; } |
+	'r' { stem* s=new stem; s->type=stem::r; s->loc=@$; $$=s; } |
+	'l' { stem* s=new stem; s->type=stem::l; s->loc=@$; $$=s; } |
+	FUNC_NAME '(' param_list ')' { stem* s=new stem; s->type=stem::fun_call_type; s->name=(int)$1; s->params=*(params*)$3; s->loc=@$; $$=s; } |
+	FUNC_NAME { stem* s=new stem; s->type=stem::fun_call_type; s->name=(int)$1; s->loc=@$; $$=s; } |
+	ARG { stem* s=new stem; s->type=stem::arg_type; s->name=(int)$1; s->loc=@$; $$=s; }
+	;
+
+param_list: param ',' param_list { ((params*)$3)->push_front(*(param*)$1); delete (param*)$1; $$=$3; }
+	| param { params* p=new params; p->push_back(*(param*)$1); $$=p; }
+	;
+
+param:
+    /*empty*/ { param* p=new param; p->type=param::stat_type; p->loc=@$; $$=p; }
+    | stats { param* p = new param; p->type=param::stat_type; p->stats=*(stats*)$1; delete (stats*)$1; p->loc=@$; $$=p;}
+	| exp { param* p = new param; p->type=param::exp_type; p->exp=*(exp*)$1; delete (exp*)$1; p->loc=@$; $$=p;}
+	;
+
+/* Arithmetic expression
+ * FIXME: The NUMBER in exp should be term, thus it is not possible at the
+ *   moment to have an exp comprising a single ARG (have to add +0 for example)
+*/
+exp: exp '+' term { ((term*)$3)->neg=false; ((exp*)$1)->push_back(*(term*)$3); delete (term*)$3; $$=$1; }
+	| exp '-' term { ((term*)$3)->neg=true; ((exp*)$1)->push_back(*(term*)$3); delete (term*)$3; $$=$1; }
+	| NUMBER { exp* e=new exp; e->resize(1); e->front().neg=false; e->front().type=term::number_type;
+			e->front().number=(int)$1; $$=e;
+	}
+	| ARG '+' term { exp* e=new exp; term t; t.neg=false; t.type=term::arg_type; t.arg=(int)$1; e->push_back(t);
+			((term*)$3)->neg=false; e->push_back(*(term*)$3); delete (term*)$3; $$=e;
+		}
+	| ARG '-' term { exp* e=new exp; term t; t.neg=false; t.type=term::arg_type; t.arg=(int)$1; e->push_back(t);
+			((term*)$3)->neg=true; e->push_back(*(term*)$3); delete (term*)$3; $$=e;
+		}
+	| '-' ARG {
+		exp* e=new exp; term t; t.type=term::arg_type; t.arg=(int)$2; t.neg=true; e->push_back(t);
+		$$=e;
+	}
+
+	;
+
+term: NUMBER { term *t=new term; t->type=term::number_type; t->number=(int)$1; t->loc=@$; $$=t;}
+	| ARG { term *t=new term; t->type=term::arg_type; t->arg=(int)$1; $$=t ; }
+	;
+
+linefeed: '\r' '\n' ;

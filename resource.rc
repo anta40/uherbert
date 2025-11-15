@@ -1,0 +1,67 @@
+#include <windows.h>
+
+#include "resource.hpp"
+
+IDI_HERBERT ICON "herbert_icon.ico"
+
+HERBERT_LEFT BITMAP "herbert_left.bmp"
+HERBERT_RIGHT BITMAP "herbert_right.bmp"
+HERBERT_UP BITMAP "herbert_up.bmp"
+HERBERT_DOWN BITMAP "herbert_down.bmp"
+
+MAINMENU MENU
+BEGIN
+    POPUP "&Level"
+    BEGIN
+        MENUITEM "&Open...", IDM_LEVEL_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "&Clear", IDM_LEVEL_CLEAR
+    END
+    POPUP "&Zoom"
+    BEGIN
+        MENUITEM "100%", IDM_ZOOM_100, CHECKED
+        MENUITEM "200%", IDM_ZOOM_200
+        MENUITEM "300%", IDM_ZOOM_300
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Known bugs and limitations ...", IDM_HELP_BUGS
+        MENUITEM "&About ...", IDM_HELP_ABOUT
+    END
+END
+
+IDD_ABOUT DIALOGEX 0, 0, 264, 197
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About µHerbert"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,107,176,50,14
+    EDITTEXT        IDC_ABOUT_EDIT,13,85,234,76,ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER | WS_VSCROLL | WS_HSCROLL,WS_EX_STATICEDGE
+    GROUPBOX        "Licence:",IDC_STATIC,7,74,250,94
+    ICON            IDI_HERBERT,IDC_STATIC,18,18,21,20, WS_THICKFRAME
+    LTEXT           "µHerbert (v0.4): Open source implementation of Herbert",IDC_STATIC,49,17,200,8
+    LTEXT           "This is free software you can redistribute and modify under\n the terms of the GNU GPL (see below)",IDC_STATIC,49,28,200,15
+    LTEXT           "by:    Anis Benyelloul (psyko) \nmail: anis.benyelloul@gmail.com",IDC_STATIC,78,48,108,22
+    GROUPBOX        "",IDC_STATIC,7,7,250,63
+END
+
+IDD_BUGS DIALOGEX 0, 0, 190, 159
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Known bugs & Linimations"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,67,138,50,14
+    EDITTEXT        IDC_BUG_EDIT,7,53,176,81,ES_AUTOHSCROLL|ES_MULTILINE|ES_READONLY|WS_VSCROLL|WS_HSCROLL
+    LTEXT           "If you think you have discovered a (new) bug or a problem with the program please email the author (anis.benyelloul@gmail.com)",IDC_STATIC,14,17,161,27
+    GROUPBOX        "Contribute :",IDC_STATIC,7,7,176,41
+END
+
+IDB_TOOLBAR BITMAP "toolbar.bmp"
+
+IDT_GPL TEXT "gpl.txt"
+IDT_BUGS TEXT "bugs.txt"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "uherbert.exe.manifest"
+
+
+
